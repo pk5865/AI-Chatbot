@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>Django AI Chatbot</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial, sans-serif;
+}
+
+body{
+background:#000;
+color:white;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+}
+
+.container{
+width:900px;
+background:#111;
+padding:30px;
+border-radius:10px;
+box-shadow:0 0 10px rgba(255,255,255,0.15);
+}
+
+h1{
+text-align:center;
+margin-bottom:25px;
+font-size:42px;
+}
+
+#chatbox{
+height:450px;
+overflow-y:auto;
+background:#1a1a1a;
+padding:25px;
+border-radius:8px;
+margin-bottom:20px;
+font-size:24px;
+line-height:1.6;
+}
+
+.message{
+padding:16px 22px;
+margin:12px 0;
+border-radius:12px;
+max-width:75%;
+font-size:24px;
+}
+
+.user{
+background:#2563eb;
+margin-left:auto;
+}
+
+.bot{
+background:#22c55e;
+margin-right:auto;
+}
+
+.input-area{
+display:flex;
+gap:12px;
+}
+
+input{
+flex:1;
+padding:18px;
+border:none;
+border-radius:8px;
+background:#222;
+color:white;
+font-size:22px;
+}
+
+input:focus{
+outline:none;
+}
+
+button{
+padding:18px 28px;
+border:none;
+background:#22c55e;
+color:white;
+border-radius:8px;
+cursor:pointer;
+font-weight:bold;
+font-size:22px;
+}
+
+button:hover{
+background:#16a34a;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>AI Chatbot</h1>
+
+<div id="chatbox"></div>
+
+<div class="input-area">
+<input id="message" placeholder="Type message...">
+<button onclick="send()">Send</button>
+</div>
+
+</div>
+
+<script>
+
+async function send(){
+
+let msg = document.getElementById("message").value
+
+if(msg.trim()=="") return
+
+document.getElementById("chatbox").innerHTML +=
+"<div class='message user'>"+msg+"</div>"
+
+let res = await fetch("/chat/",{
+
+method:"POST",
+
+headers:{
+"Content-Type":"application/json",
+"X-CSRFToken":"{{ csrf_token }}"
+},
+
+body:JSON.stringify({message:msg})
+
+})
+
+let data = await res.json()
+
+document.getElementById("chatbox").innerHTML +=
+"<div class='message bot'>"+data.reply+"</div>"
+
+document.getElementById("message").value=""
+
+document.getElementById("chatbox").scrollTop =
+document.getElementById("chatbox").scrollHeight
+
+}
+
+document.getElementById("message").addEventListener("keypress", function(e){
+
+if(e.key === "Enter"){
+send()
+}
+
+})
+
+</script>
+
+</body>
+
+</html>
